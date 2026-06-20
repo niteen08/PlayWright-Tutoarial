@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Playwright – Complete Learning Book</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@300;400;500;600;700;800&family=Sora:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg:        #0d0f14;
+    --surface:   #13161e;
+    --card:      #181c27;
+    --border:    #252a38;
+    --cyan:      #00e5ff;
+    --purple:    #a78bfa;
+    --green:     #34d399;
+    --amber:     #fbbf24;
+    --red:       #f87171;
+    --text:      #e2e8f0;
+    --muted:     #8892a4;
+    --code-bg:   #0a0c11;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0;
+    width: 260px;
+    height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    z-index: 100;
+    padding: 24px 0 40px;
+  }
+  .sidebar-logo {
+    padding: 0 20px 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .sidebar-logo h2 {
+    font-family: 'Sora', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--cyan);
+    letter-spacing: -0.3px;
+  }
+  .sidebar-logo span { color: var(--purple); }
+  .sidebar-logo p { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .nav-group { margin-bottom: 8px; }
+  .nav-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 20px;
+    margin-bottom: 4px;
+  }
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 20px;
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    transition: all .2s;
+  }
+  .nav-link:hover, .nav-link.active {
+    color: var(--text);
+    background: rgba(0,229,255,.05);
+    border-left-color: var(--cyan);
+  }
+  .nav-link .icon { font-size: 15px; width: 20px; text-align: center; }
+
+  /* ── MAIN ── */
+  .main {
+    margin-left: 260px;
+    min-height: 100vh;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0d0f14 0%, #131827 50%, #0d1220 100%);
+    padding: 80px 60px 70px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(0,229,255,.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: 200px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(167,139,250,.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,229,255,.1);
+    border: 1px solid rgba(0,229,255,.25);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--cyan);
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+  }
+  .hero h1 {
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1.5px;
+    color: #fff;
+  }
+  .hero h1 span { color: var(--cyan); }
+  .hero-sub {
+    font-size: 17px;
+    color: var(--muted);
+    max-width: 580px;
+    margin-top: 16px;
+    line-height: 1.6;
+  }
+  .hero-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 32px;
+  }
+  .chip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .chip.cyan  { color: var(--cyan);   border-color: rgba(0,229,255,.3);   background: rgba(0,229,255,.07); }
+  .chip.green { color: var(--green);  border-color: rgba(52,211,153,.3);  background: rgba(52,211,153,.07); }
+  .chip.purple{ color: var(--purple); border-color: rgba(167,139,250,.3); background: rgba(167,139,250,.07); }
+
+  /* ── CONTENT ── */
+  .content { padding: 60px 60px 100px; max-width: 900px; }
+
+  /* ── SECTION ── */
+  .chapter {
+    margin-bottom: 80px;
+    scroll-margin-top: 24px;
+  }
+  .chapter-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .chapter-num {
+    flex-shrink: 0;
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight: 600;
+    color: #000;
+  }
+  .chapter-header h2 {
+    font-family: 'Sora', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.2;
+    letter-spacing: -.5px;
+  }
+  .chapter-header p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ── TOPIC ── */
+  .topic {
+    margin-bottom: 48px;
+  }
+  .topic h3 {
+    font-family: 'Sora', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--cyan);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .topic h3::before {
+    content: '';
+    display: inline-block;
+    width: 3px; height: 20px;
+    background: var(--cyan);
+    border-radius: 2px;
+  }
+  .topic h4 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--purple);
+    margin: 24px 0 8px;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+  }
+  .topic p {
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  /* ── CODE ── */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 16px 0;
+  }
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    background: rgba(255,255,255,.03);
+    border-bottom: 1px solid var(--border);
+  }
+  .code-lang {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: .8px;
+    text-transform: uppercase;
+  }
+  .code-dots { display: flex; gap: 6px; }
+  .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #febc2e; }
+  .dot-g { background: #28c840; }
+
+  pre {
+    padding: 20px 22px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #c9d1d9;
+    white-space: pre;
+  }
+  .kw  { color: #ff79c6; }
+  .fn  { color: #50fa7b; }
+  .str { color: #f1fa8c; }
+  .cmt { color: #6272a4; font-style: italic; }
+  .cy  { color: var(--cyan); }
+  .num { color: var(--amber); }
+
+  /* ── CALLOUT ── */
+  .callout {
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    font-size: 14px;
+  }
+  .callout-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .callout.tip    { background: rgba(52,211,153,.08);  border: 1px solid rgba(52,211,153,.25);  color: var(--green);  }
+  .callout.note   { background: rgba(0,229,255,.08);   border: 1px solid rgba(0,229,255,.25);   color: var(--cyan);   }
+  .callout.warn   { background: rgba(251,191,36,.07);  border: 1px solid rgba(251,191,36,.25);  color: var(--amber);  }
+  .callout.interview { background: rgba(167,139,250,.08); border: 1px solid rgba(167,139,250,.25); color: var(--purple); }
+  .callout strong { display: block; margin-bottom: 4px; font-weight: 700; }
+  .callout p { color: var(--text); margin: 0; font-size: 13.5px; }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; margin: 16px 0; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead { background: rgba(0,229,255,.07); }
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 700;
+    color: var(--cyan);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+  }
+  td {
+    padding: 11px 16px;
+    border-bottom: 1px solid rgba(37,42,56,.6);
+    color: var(--text);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,.02); }
+  td code, th code {
+    background: rgba(0,229,255,.1);
+    color: var(--cyan);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 1px 7px;
+    border-radius: 4px;
+  }
+
+  /* ── INLINE CODE ── */
+  code {
+    background: rgba(0,229,255,.08);
+    color: var(--cyan);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+
+  /* ── BULLET LIST ── */
+  ul.styled { list-style: none; padding: 0; margin: 12px 0; }
+  ul.styled li {
+    padding: 8px 0 8px 28px;
+    position: relative;
+    color: var(--text);
+    font-size: 14px;
+    border-bottom: 1px solid rgba(37,42,56,.4);
+  }
+  ul.styled li:last-child { border-bottom: none; }
+  ul.styled li::before {
+    content: '▸';
+    position: absolute;
+    left: 6px;
+    color: var(--cyan);
+    font-size: 11px;
+    top: 10px;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, var(--cyan), transparent);
+    margin: 40px 0;
+    opacity: .3;
+  }
+
+  /* ── Q&A ── */
+  .qa {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin: 16px 0;
+  }
+  .qa-q {
+    font-weight: 700;
+    color: var(--amber);
+    margin-bottom: 10px;
+    font-size: 14px;
+    display: flex;
+    gap: 10px;
+  }
+  .qa-q::before { content: 'Q'; background: var(--amber); color: #000; border-radius: 4px; padding: 0 6px; font-size: 11px; flex-shrink: 0; height: 20px; display: flex; align-items: center; }
+  .qa-a { font-size: 14px; color: var(--text); }
+  .qa-a::before { content: 'A '; color: var(--green); font-weight: 700; }
+
+  /* ── STEPS ── */
+  .steps { counter-reset: step; }
+  .step {
+    counter-increment: step;
+    display: flex;
+    gap: 18px;
+    margin-bottom: 28px;
+  }
+  .step-num {
+    flex-shrink: 0;
+    width: 32px; height: 32px;
+    background: var(--border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cyan);
+    border: 2px solid var(--cyan);
+  }
+  .step-num::before { content: counter(step); }
+  .step-body { flex: 1; }
+  .step-body strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .step-body p { font-size: 13.5px; color: var(--muted); margin: 0; }
+
+  /* ── TOP PROGRESS BAR ── */
+  #progress { position: fixed; top: 0; left: 260px; right: 0; height: 2px; background: var(--border); z-index: 200; }
+  #bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--cyan), var(--purple)); transition: width .1s; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; }
+    #progress { left: 0; }
+    .content { padding: 30px 24px 60px; }
+    .hero { padding: 50px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress"><div id="bar"></div></div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <h2>Playwright <span>Book</span></h2>
+    <p>Complete Learning Guide</p>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-label">Getting Started</div>
+    <a href="#ch1" class="nav-link"><span class="icon">🚀</span>What is Playwright?</a>
+    <a href="#ch2" class="nav-link"><span class="icon">✅</span>Assertions</a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-label">Core Concepts</div>
+    <a href="#ch3" class="nav-link"><span class="icon">🎯</span>Locators</a>
+    <a href="#ch4" class="nav-link"><span class="icon">💬</span>Alerts</a>
+    <a href="#ch5" class="nav-link"><span class="icon">📸</span>Screenshots</a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-label">Advanced</div>
+    <a href="#ch6" class="nav-link"><span class="icon">📊</span>Tables</a>
+    <a href="#ch7" class="nav-link"><span class="icon">🖼️</span>Frames (iframes)</a>
+    <a href="#ch8" class="nav-link"><span class="icon">🗂️</span>Multiple Tabs</a>
+    <a href="#ch9" class="nav-link"><span class="icon">🏗️</span>Page Object Model</a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-badge">📘 Learning Book</div>
+    <h1>Playwright<br><span>Complete Guide</span></h1>
+    <p class="hero-sub">A structured, beginner-friendly learning book covering every concept of Playwright — from your first script to advanced Page Object Model patterns.</p>
+    <div class="hero-chips">
+      <span class="chip cyan">Playwright</span>
+      <span class="chip green">QA Automation</span>
+      <span class="chip purple">JavaScript</span>
+      <span class="chip">Locators</span>
+      <span class="chip">Assertions</span>
+      <span class="chip">iFrames</span>
+      <span class="chip">POM</span>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ═══════════════════ CHAPTER 1 ═══════════════════ -->
+    <div class="chapter" id="ch1">
+      <div class="chapter-header">
+        <div class="chapter-num">01</div>
+        <div>
+          <h2>What is Playwright?</h2>
+          <p>Introduction to Playwright and your first automation script</p>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>Definition</h3>
+        <p>Playwright is an <strong>open-source automation framework</strong> developed by <strong>Microsoft</strong> for testing web applications. It allows you to automate browser actions just like a real user — clicking buttons, filling forms, navigating pages, and verifying results.</p>
+
+        <div class="callout note">
+          <div class="callout-icon">💡</div>
+          <div><strong>Key Point</strong><p>Playwright supports Chromium, Firefox, and WebKit (Safari) browsers. You write one test and it runs on all browsers.</p></div>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>Your First Script</h3>
+        <p>This script opens Google, types "Playwright" in the search box, presses Enter, and verifies the page title contains "Google".</p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">JavaScript</span>
+            <div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          </div>
+          <pre><span class="kw">const</span> { <span class="cy">test</span>, <span class="cy">expect</span> } = <span class="fn">require</span>(<span class="str">"@playwright/test"</span>);
+
+<span class="fn">test</span>(<span class="str">"Login Page search test"</span>, <span class="kw">async</span> ({ <span class="cy">page</span> }) => {
+
+    <span class="kw">await</span> page.<span class="fn">goto</span>(<span class="str">"https://www.google.com/"</span>);
+
+    <span class="kw">const</span> searchBox = page.<span class="fn">locator</span>(<span class="str">"textarea[name='q']"</span>);
+
+    <span class="kw">await</span> searchBox.<span class="fn">fill</span>(<span class="str">"Playwright"</span>);
+
+    <span class="kw">await</span> searchBox.<span class="fn">press</span>(<span class="str">"Enter"</span>);
+
+    <span class="kw">await</span> <span class="fn">expect</span>(page).<span class="fn">toHaveTitle</span>(<span class="str">/Google/</span>);
+});</pre>
+        </div>
+
+        <h4>Line-by-Line Explanation</h4>
+        <ul class="styled">
+          <li><code>const { test, expect } = require("@playwright/test")</code> — Imports test runner and assertion library</li>
+          <li><code>test("name", async ({ page }) => { })</code> — Defines a test case with an async function</li>
+          <li><code>page.goto(url)</code> — Navigates the browser to the given URL</li>
+          <li><code>page.locator(selector)</code> — Finds an element on the page using a CSS or text selector</li>
+          <li><code>searchBox.fill("text")</code> — Types the given text into the located input field</li>
+          <li><code>searchBox.press("Enter")</code> — Simulates pressing the Enter key</li>
+          <li><code>expect(page).toHaveTitle(/Google/)</code> — Asserts that the page title matches the pattern</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ CHAPTER 2 ═══════════════════ -->
+    <div class="chapter" id="ch2">
+      <div class="chapter-header">
+        <div class="chapter-num">02</div>
+        <div>
+          <h2>Assertions</h2>
+          <p>Verification steps to validate expected vs actual results</p>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>What is an Assertion?</h3>
+        <p>An <strong>assertion</strong> is a verification step that checks whether the <em>actual result</em> matches the <em>expected result</em>. If they don't match, the test fails.</p>
+
+        <div class="callout tip">
+          <div class="callout-icon">✅</div>
+          <div><strong>Think of it as:</strong><p>Assertions are the "checks" of your test. Without them, your test just navigates the page — it doesn't verify anything.</p></div>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>All Assertion Types with Examples</h3>
+
+        <h4>1. Verify Page Title</h4>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">await</span> <span class="fn">expect</span>(page).<span class="fn">toHaveTitle</span>(<span class="str">"Google"</span>);</pre>
+        </div>
+
+        <h4>2. Verify URL</h4>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">await</span> <span class="fn">expect</span>(page).<span class="fn">toHaveURL</span>(<span class="str">"https://www.google.com/"</span>);</pre>
+        </div>
+
+        <h4>3. Verify Element is Visible</h4>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">await</span> <span class="fn">expect</span>(page.<span class="fn">locator</span>(<span class="str">"#login"</span>)).<span class="fn">toBeVisible</span>();</pre>
+        </div>
+
+        <h4>4. Verify Text Content</h4>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">await</span> <span class="fn">expect</span>(page.<span class="fn">locator</span>(<span class="str">"h1"</span>)).<span class="fn">toHaveText</span>(<span class="str">"Welcome"</span>);</pre>
+        </div>
+
+        <h4>5. Verify Input Value</h4>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">await</span> <span class="fn">expect</span>(page.<span class="fn">locator</span>(<span class="str">"#username"</span>)).<span class="fn">toHaveValue</span>(<span class="str">"Admin"</span>);</pre>
+        </div>
+
+        <h4>6. Verify Checkbox is Checked</h4>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">await</span> <span class="fn">expect</span>(page.<span class="fn">locator</span>(<span class="str">"#remember"</span>)).<span class="fn">toBeChecked</span>();</pre>
+        </div>
+
+        <h4>7. Verify Button is Enabled</h4>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">await</span> <span class="fn">expect</span>(page.<span class="fn">locator</span>(<span class="str">"#loginBtn"</span>)).<span class="fn">toBeEnabled</span>();</pre>
+        </div>
+
+        <h4>Quick Reference Table</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Assertion</th><th>What it Checks</th></tr></thead>
+            <tbody>
+              <tr><td><code>toHaveTitle()</code></td><td>Page title matches</td></tr>
+              <tr><td><code>toHaveURL()</code></td><td>Current page URL matches</td></tr>
+              <tr><td><code>toBeVisible()</code></td><td>Element is visible on screen</td></tr>
+              <tr><td><code>toHaveText()</code></td><td>Element text matches</td></tr>
+              <tr><td><code>toHaveValue()</code></td><td>Input field value matches</td></tr>
+              <tr><td><code>toBeChecked()</code></td><td>Checkbox/radio is checked</td></tr>
+              <tr><td><code>toBeEnabled()</code></td><td>Element is not disabled</td></tr>
+              <tr><td><code>toContainText()</code></td><td>Element contains text (partial match)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ CHAPTER 3 ═══════════════════ -->
+    <div class="chapter" id="ch3">
+      <div class="chapter-header">
+        <div class="chapter-num">03</div>
+        <div>
+          <h2>Locators</h2>
+          <p>How Playwright finds elements on the page</p>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>What are Locators?</h3>
+        <p>Locators are how Playwright <strong>finds HTML elements</strong> on the page so it can interact with them. Think of a locator as an address — it tells Playwright exactly which element to click, fill, or verify.</p>
+      </div>
+
+      <div class="topic">
+        <h3>1 — ID Locator</h3>
+        <p>Finds an element by its <code>id</code> attribute. Uses the <code>#</code> symbol.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">HTML</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre>&lt;input <span class="cy">id</span>=<span class="str">"username"</span>&gt;</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">await</span> page.<span class="fn">locator</span>(<span class="str">'#username'</span>)</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>2 — Class Locator</h3>
+        <p>Finds an element by its CSS class. Uses the <code>.</code> symbol.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">HTML</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre>&lt;button <span class="cy">class</span>=<span class="str">"login-btn"</span>&gt;Login&lt;/button&gt;</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">await</span> page.<span class="fn">locator</span>(<span class="str">'.login-btn'</span>).<span class="fn">click</span>();</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>3 — Name Locator</h3>
+        <p>Finds an element using its <code>name</code> attribute. Uses bracket notation <code>[name="..."]</code>.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">HTML</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre>&lt;input <span class="cy">name</span>=<span class="str">"email"</span>&gt;</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">await</span> page.<span class="fn">locator</span>(<span class="str">'[name="email"]'</span>).<span class="fn">fill</span>(<span class="str">'test@gmail.com'</span>);</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>4 — Text Locator</h3>
+        <p>Finds an element by its visible text content using <code>getByText()</code>.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">HTML</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre>&lt;button&gt;Submit&lt;/button&gt;</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">await</span> page.<span class="fn">getByText</span>(<span class="str">'Submit'</span>).<span class="fn">click</span>();</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>5 — Placeholder Locator</h3>
+        <p>Finds an input field by its <code>placeholder</code> text using <code>getByPlaceholder()</code>.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">HTML</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre>&lt;input <span class="cy">placeholder</span>=<span class="str">"Enter Email"</span>&gt;</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">await</span> page.<span class="fn">getByPlaceholder</span>(<span class="str">'Enter Email'</span>).<span class="fn">fill</span>(<span class="str">'test@gmail.com'</span>);</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>6 — Label Locator</h3>
+        <p>Finds a form control associated with a <code>&lt;label&gt;</code> element using <code>getByLabel()</code>.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">HTML</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre>&lt;label&gt;Email Address&lt;/label&gt;
+&lt;input <span class="cy">type</span>=<span class="str">"text"</span>&gt;</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">await</span> page.<span class="fn">getByLabel</span>(<span class="str">'Email Address'</span>).<span class="fn">fill</span>(<span class="str">'test@gmail.com'</span>);</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>7 — Role Locator ⭐ Recommended</h3>
+        <p>Finds elements based on their <strong>accessibility role</strong>. This is Playwright's most recommended approach because it mirrors how assistive technologies see the page.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">HTML</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre>&lt;button&gt;Login&lt;/button&gt;</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">await</span> page.<span class="fn">getByRole</span>(<span class="str">'button'</span>, { name: <span class="str">'Login'</span> }).<span class="fn">click</span>();</pre>
+        </div>
+
+        <h4>Common Roles and Their Actions</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Role</th><th>Element Type</th><th>Example Action</th></tr></thead>
+            <tbody>
+              <tr><td><code>button</code></td><td>Clickable button</td><td><code>page.locator("#loginBtn").click()</code></td></tr>
+              <tr><td><code>textbox</code></td><td>Text input field</td><td><code>page.locator('#username').fill('Nitin')</code></td></tr>
+              <tr><td><code>checkbox</code></td><td>Checkbox input</td><td><code>page.locator("#remember").check()</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>Checkbox — Check, Uncheck & Assert</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="cmt">// Check the checkbox</span>
+<span class="kw">await</span> page.<span class="fn">locator</span>(<span class="str">"#remember"</span>).<span class="fn">check</span>();
+
+<span class="cmt">// Uncheck the checkbox</span>
+<span class="kw">await</span> page.<span class="fn">locator</span>(<span class="str">"#remember"</span>).<span class="fn">uncheck</span>();
+
+<span class="cmt">// Assert it is checked</span>
+<span class="kw">await</span> <span class="fn">expect</span>(page.<span class="fn">locator</span>(<span class="str">"#remember"</span>)).<span class="fn">toBeChecked</span>();
+
+<span class="cmt">// Assert it is NOT checked</span>
+<span class="kw">await</span> <span class="fn">expect</span>(page.<span class="fn">locator</span>(<span class="str">"#remember"</span>)).not.<span class="fn">toBeChecked</span>();
+
+<span class="cmt">// Assert it is visible</span>
+<span class="kw">await</span> <span class="fn">expect</span>(page.<span class="fn">locator</span>(<span class="str">"#remember"</span>)).<span class="fn">toBeVisible</span>();</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>Dropdown — Select Options</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">HTML</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre>&lt;select <span class="cy">id</span>=<span class="str">"country"</span>&gt;
+    &lt;option <span class="cy">value</span>=<span class="str">"india"</span>&gt;India&lt;/option&gt;
+    &lt;option <span class="cy">value</span>=<span class="str">"usa"</span>&gt;USA&lt;/option&gt;
+    &lt;option <span class="cy">value</span>=<span class="str">"uk"</span>&gt;UK&lt;/option&gt;
+&lt;/select&gt;</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright — 3 Ways to Select</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="cmt">// Method 1: Select by Value</span>
+<span class="kw">await</span> page.<span class="fn">locator</span>(<span class="str">"#country"</span>).<span class="fn">selectOption</span>(<span class="str">"india"</span>);
+
+<span class="cmt">// Method 2: Select by Label (visible text)</span>
+<span class="kw">await</span> page.<span class="fn">locator</span>(<span class="str">"#country"</span>).<span class="fn">selectOption</span>({ label: <span class="str">"India"</span> });
+
+<span class="cmt">// Method 3: Select by Index (0 = first option)</span>
+<span class="kw">await</span> page.<span class="fn">locator</span>(<span class="str">"#country"</span>).<span class="fn">selectOption</span>({ index: <span class="num">0</span> });
+
+<span class="cmt">// Assert the selected value</span>
+<span class="kw">await</span> <span class="fn">expect</span>(page.<span class="fn">locator</span>(<span class="str">"#country"</span>)).<span class="fn">toHaveValue</span>(<span class="str">"india"</span>);
+
+<span class="cmt">// Assert dropdown is visible</span>
+<span class="kw">await</span> <span class="fn">expect</span>(page.<span class="fn">locator</span>(<span class="str">"#country"</span>)).<span class="fn">toBeVisible</span>();</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>Radio Button & Links</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="cmt">// Select a radio button</span>
+<span class="kw">await</span> page.<span class="fn">check</span>(<span class="str">"input[value='Male']"</span>);
+
+<span class="cmt">// Click a link by visible text</span>
+<span class="kw">await</span> page.<span class="fn">click</span>(<span class="str">"text=Google"</span>);</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>8 — CSS Selector</h3>
+        <p>Uses standard CSS selector syntax to target elements by tag, class, attribute, or combination.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">HTML</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre>&lt;input <span class="cy">type</span>=<span class="str">"text"</span> <span class="cy">class</span>=<span class="str">"search"</span>&gt;</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">await</span> page.<span class="fn">locator</span>(<span class="str">'input.search'</span>).<span class="fn">fill</span>(<span class="str">'Playwright'</span>);</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>9 — XPath</h3>
+        <p>Uses XPath expressions to locate elements. Useful when CSS selectors are not precise enough.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">HTML</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre>&lt;button&gt;Login&lt;/button&gt;</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">await</span> page.<span class="fn">locator</span>(<span class="str">'//button[text()="Login"]'</span>).<span class="fn">click</span>();</pre>
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-icon">⚠️</div>
+          <div><strong>XPath vs CSS</strong><p>Prefer CSS selectors or <code>getByRole()</code> over XPath. XPath is slower and harder to maintain. Use XPath only when no other selector works.</p></div>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>Locator Summary Table</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Locator Type</th><th>Syntax</th><th>When to Use</th></tr></thead>
+            <tbody>
+              <tr><td>ID</td><td><code>#elementId</code></td><td>Element has unique ID</td></tr>
+              <tr><td>Class</td><td><code>.className</code></td><td>Element has CSS class</td></tr>
+              <tr><td>Name</td><td><code>[name="val"]</code></td><td>Form inputs with name attribute</td></tr>
+              <tr><td>Text</td><td><code>getByText()</code></td><td>Visible text on element</td></tr>
+              <tr><td>Placeholder</td><td><code>getByPlaceholder()</code></td><td>Input fields</td></tr>
+              <tr><td>Label</td><td><code>getByLabel()</code></td><td>Form fields with labels</td></tr>
+              <tr><td>Role ⭐</td><td><code>getByRole()</code></td><td>Recommended — accessibility-based</td></tr>
+              <tr><td>CSS</td><td><code>tag.class</code></td><td>Complex element targeting</td></tr>
+              <tr><td>XPath</td><td><code>//tag[text()=""]</code></td><td>Last resort</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ CHAPTER 4 ═══════════════════ -->
+    <div class="chapter" id="ch4">
+      <div class="chapter-header">
+        <div class="chapter-num">04</div>
+        <div>
+          <h2>Alerts</h2>
+          <p>Handling JavaScript dialog boxes — alert, confirm, and prompt</p>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>What are Browser Alerts?</h3>
+        <p>JavaScript alerts are pop-up dialog boxes that appear on the browser. There are three types:</p>
+        <ul class="styled">
+          <li><strong>Alert</strong> — Shows a message with an OK button</li>
+          <li><strong>Confirm</strong> — Shows OK and Cancel buttons</li>
+          <li><strong>Prompt</strong> — Asks user to enter text</li>
+        </ul>
+        <p>In Playwright, you handle them using the <code>dialog</code> event listener.</p>
+      </div>
+
+      <div class="topic">
+        <h3>Handling Alerts in Playwright</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">JavaScript</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">const</span> { <span class="cy">test</span>, <span class="cy">expect</span> } = <span class="fn">require</span>(<span class="str">"@playwright/test"</span>);
+
+<span class="fn">test</span>(<span class="str">"Handle Alert"</span>, <span class="kw">async</span> ({ <span class="cy">page</span> }) => {
+
+    page.<span class="fn">on</span>(<span class="str">"dialog"</span>, <span class="kw">async</span> dialog => {
+
+        console.<span class="fn">log</span>(dialog.<span class="fn">message</span>());  <span class="cmt">// Get alert text</span>
+
+        console.<span class="fn">log</span>(dialog.<span class="fn">type</span>());     <span class="cmt">// Get alert type (alert/confirm/prompt)</span>
+
+        <span class="kw">await</span> dialog.<span class="fn">accept</span>();           <span class="cmt">// Click OK</span>
+
+        <span class="cmt">// await dialog.dismiss();        // Click Cancel (for confirm dialogs)</span>
+    });
+
+    <span class="kw">await</span> page.<span class="fn">goto</span>(<span class="str">"https://the-internet.herokuapp.com/javascript_alerts"</span>);
+
+    <span class="kw">await</span> page.<span class="fn">click</span>(<span class="str">"button"</span>);
+});</pre>
+        </div>
+
+        <h4>Key Methods Explained</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Method</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>page.on("dialog", ...)</code></td><td>Listens for any dialog (alert/confirm/prompt)</td></tr>
+              <tr><td><code>dialog.message()</code></td><td>Returns the text shown in the dialog</td></tr>
+              <tr><td><code>dialog.type()</code></td><td>Returns the type: "alert", "confirm", or "prompt"</td></tr>
+              <tr><td><code>dialog.accept()</code></td><td>Clicks the OK button</td></tr>
+              <tr><td><code>dialog.dismiss()</code></td><td>Clicks the Cancel button</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-icon">💡</div>
+          <div><strong>Important:</strong><p>The <code>page.on("dialog")</code> listener must be registered <em>before</em> the action that triggers the alert. Otherwise Playwright won't catch it in time.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ CHAPTER 5 ═══════════════════ -->
+    <div class="chapter" id="ch5">
+      <div class="chapter-header">
+        <div class="chapter-num">05</div>
+        <div>
+          <h2>Screenshots</h2>
+          <p>Capturing full page, partial page, and element screenshots</p>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>Taking Screenshots in Playwright</h3>
+        <p>Screenshots help you visually debug test failures. Playwright provides multiple ways to capture them.</p>
+
+        <h4>1. Capture Full Visible Page</h4>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">await</span> page.<span class="fn">screenshot</span>({ path: <span class="str">"page.png"</span> });</pre>
+        </div>
+
+        <h4>2. Capture Entire Page (including scroll area)</h4>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">await</span> page.<span class="fn">screenshot</span>({
+    path: <span class="str">"fullpage.png"</span>,
+    fullPage: <span class="kw">true</span>
+});</pre>
+        </div>
+
+        <h4>3. Capture a Specific Element</h4>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">await</span> page.<span class="fn">locator</span>(<span class="str">"#logo"</span>).<span class="fn">screenshot</span>({
+    path: <span class="str">"logo.png"</span>
+});</pre>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Method</th><th>What it Captures</th></tr></thead>
+            <tbody>
+              <tr><td><code>page.screenshot({ path })</code></td><td>Visible viewport only</td></tr>
+              <tr><td><code>page.screenshot({ fullPage: true })</code></td><td>Entire scrollable page</td></tr>
+              <tr><td><code>locator.screenshot({ path })</code></td><td>Only the matched element</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ CHAPTER 6 ═══════════════════ -->
+    <div class="chapter" id="ch6">
+      <div class="chapter-header">
+        <div class="chapter-num">06</div>
+        <div>
+          <h2>Tables</h2>
+          <p>Reading, iterating, and asserting on HTML table data</p>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>Example HTML Table</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">HTML</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre>&lt;table <span class="cy">id</span>=<span class="str">"users"</span>&gt;
+    &lt;thead&gt;
+        &lt;tr&gt;
+            &lt;th&gt;ID&lt;/th&gt;
+            &lt;th&gt;Name&lt;/th&gt;
+            &lt;th&gt;Role&lt;/th&gt;
+        &lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+        &lt;tr&gt;
+            &lt;td&gt;1&lt;/td&gt;
+            &lt;td&gt;Nitin&lt;/td&gt;
+            &lt;td&gt;QA Engineer&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;tr&gt;
+            &lt;td&gt;2&lt;/td&gt;
+            &lt;td&gt;Rahul&lt;/td&gt;
+            &lt;td&gt;Developer&lt;/td&gt;
+        &lt;/tr&gt;
+    &lt;/tbody&gt;
+&lt;/table&gt;</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>1 — Count Total Rows</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">const</span> rows = page.<span class="fn">locator</span>(<span class="str">'#users tbody tr'</span>);
+<span class="kw">const</span> rowCount = <span class="kw">await</span> rows.<span class="fn">count</span>();
+
+console.<span class="fn">log</span>(`Total Rows: ${rowCount}`);
+<span class="cmt">// Output: Total Rows: 2</span></pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>2 — Count Total Columns</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">const</span> columns = page.<span class="fn">locator</span>(<span class="str">'#users thead th'</span>);
+<span class="kw">const</span> columnCount = <span class="kw">await</span> columns.<span class="fn">count</span>();
+
+console.<span class="fn">log</span>(`Total Columns: ${columnCount}`);
+<span class="cmt">// Output: Total Columns: 3</span></pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>3 — Get Data from a Specific Cell</h3>
+        <p>Get the name (column index 1) from the first row (index 0).</p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">const</span> name = <span class="kw">await</span> page.<span class="fn">locator</span>(<span class="str">'#users tbody tr'</span>)
+    .<span class="fn">nth</span>(<span class="num">0</span>)
+    .<span class="fn">locator</span>(<span class="str">'td'</span>)
+    .<span class="fn">nth</span>(<span class="num">1</span>)
+    .<span class="fn">textContent</span>();
+
+console.<span class="fn">log</span>(name);
+<span class="cmt">// Output: Nitin</span></pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>4 — Print All Table Data</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">const</span> rows = page.<span class="fn">locator</span>(<span class="str">'#users tbody tr'</span>);
+
+<span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i &lt; <span class="kw">await</span> rows.<span class="fn">count</span>(); i++) {
+    <span class="kw">const</span> cells = rows.<span class="fn">nth</span>(i).<span class="fn">locator</span>(<span class="str">'td'</span>);
+
+    <span class="kw">for</span> (<span class="kw">let</span> j = <span class="num">0</span>; j &lt; <span class="kw">await</span> cells.<span class="fn">count</span>(); j++) {
+        console.<span class="fn">log</span>(<span class="kw">await</span> cells.<span class="fn">nth</span>(j).<span class="fn">textContent</span>());
+    }
+}
+<span class="cmt">// Output: 1, Nitin, QA Engineer, 2, Rahul, Developer</span></pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>5 — Verify a Value Exists in Table</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="cmt">// Check if "QA Engineer" exists anywhere in the table</span>
+<span class="kw">await</span> <span class="fn">expect</span>(page.<span class="fn">locator</span>(<span class="str">'#users'</span>)).<span class="fn">toContainText</span>(<span class="str">'QA Engineer'</span>);</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>6 — Find a Row and Click an Action Button</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">HTML</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre>&lt;tr&gt;
+    &lt;td&gt;Nitin&lt;/td&gt;
+    &lt;td&gt;&lt;button&gt;Edit&lt;/button&gt;&lt;/td&gt;
+&lt;/tr&gt;</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright — Click Edit for Nitin</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">const</span> row = page.<span class="fn">locator</span>(<span class="str">'tr'</span>, {
+    has: page.<span class="fn">locator</span>(<span class="str">'text=Nitin'</span>)
+});
+
+<span class="kw">await</span> row.<span class="fn">locator</span>(<span class="str">'button'</span>).<span class="fn">click</span>();</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>Real Project Example — Verify User Status</h3>
+        <p>From a User Management table, verify that Nitin's status is "Active".</p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">const</span> status = <span class="kw">await</span> page
+    .<span class="fn">locator</span>(<span class="str">'tr'</span>, { has: page.<span class="fn">locator</span>(<span class="str">'text=Nitin'</span>) })
+    .<span class="fn">locator</span>(<span class="str">'td'</span>)
+    .<span class="fn">nth</span>(<span class="num">2</span>)
+    .<span class="fn">textContent</span>();
+
+<span class="fn">expect</span>(status).<span class="fn">toBe</span>(<span class="str">'Active'</span>);</pre>
+        </div>
+
+        <div class="callout interview">
+          <div class="callout-icon">🎤</div>
+          <div><strong>Interview Answer</strong><p>In Playwright, web tables are handled using locators. I can count rows and columns, retrieve data from specific cells, iterate through all rows, validate table contents, and perform actions such as clicking buttons within a specific row by using <code>locator()</code>, <code>nth()</code>, and Playwright assertions.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ CHAPTER 7 ═══════════════════ -->
+    <div class="chapter" id="ch7">
+      <div class="chapter-header">
+        <div class="chapter-num">07</div>
+        <div>
+          <h2>Frames (iframes)</h2>
+          <p>Handling embedded HTML documents inside a page</p>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>What are Frames?</h3>
+        <p>A <strong>Frame (iframe)</strong> is an HTML document embedded inside another HTML document. Examples: payment widgets, login forms embedded from external sources, ads.</p>
+
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">HTML Example</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre>&lt;iframe <span class="cy">id</span>=<span class="str">"loginFrame"</span> <span class="cy">src</span>=<span class="str">"login.html"</span>&gt;&lt;/iframe&gt;</pre>
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-icon">⚠️</div>
+          <div><strong>Important Rule</strong><p>If elements are inside an iframe, normal Playwright locators won't work directly. You must switch to the frame first using <code>frameLocator()</code>.</p></div>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>1 — Locate Frame and Interact (Basic)</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">const</span> frame = page.<span class="fn">frameLocator</span>(<span class="str">'#loginFrame'</span>);
+
+<span class="kw">await</span> frame.<span class="fn">locator</span>(<span class="str">'#username'</span>).<span class="fn">fill</span>(<span class="str">'Nitin'</span>);
+<span class="kw">await</span> frame.<span class="fn">locator</span>(<span class="str">'button'</span>).<span class="fn">click</span>();</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>2 — Using frameLocator() — Recommended ⭐</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">await</span> page
+    .<span class="fn">frameLocator</span>(<span class="str">'#loginFrame'</span>)
+    .<span class="fn">locator</span>(<span class="str">'#username'</span>)
+    .<span class="fn">fill</span>(<span class="str">'Nitin'</span>);</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>3 — Access Frame by Name</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">HTML</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre>&lt;iframe <span class="cy">name</span>=<span class="str">"userFrame"</span>&gt;&lt;/iframe&gt;</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">const</span> frame = page.<span class="fn">frame</span>({ name: <span class="str">'userFrame'</span> });
+
+<span class="kw">await</span> frame.<span class="fn">locator</span>(<span class="str">'#username'</span>).<span class="fn">fill</span>(<span class="str">'Nitin'</span>);</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>4 — Access Frame by URL</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">const</span> frame = page.<span class="fn">frame</span>({
+    url: <span class="str">/login/</span>
+});
+
+<span class="kw">await</span> frame.<span class="fn">locator</span>(<span class="str">'#username'</span>).<span class="fn">fill</span>(<span class="str">'Nitin'</span>);</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>5 — Nested Frames</h3>
+        <p>When one iframe contains another iframe, chain <code>frameLocator()</code> calls.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">HTML</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre>&lt;iframe <span class="cy">id</span>=<span class="str">"parentFrame"</span>&gt;
+    &lt;iframe <span class="cy">id</span>=<span class="str">"childFrame"</span>&gt;
+        &lt;button&gt;Submit&lt;/button&gt;
+    &lt;/iframe&gt;
+&lt;/iframe&gt;</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">await</span> page
+    .<span class="fn">frameLocator</span>(<span class="str">'#parentFrame'</span>)
+    .<span class="fn">frameLocator</span>(<span class="str">'#childFrame'</span>)
+    .<span class="fn">locator</span>(<span class="str">'button'</span>)
+    .<span class="fn">click</span>();</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>6 — Count All Frames on Page</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">const</span> frames = page.<span class="fn">frames</span>();
+
+console.<span class="fn">log</span>(frames.length);</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>7 — Verify Element Inside Frame</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">await</span> <span class="fn">expect</span>(
+    page.<span class="fn">frameLocator</span>(<span class="str">'#loginFrame'</span>)
+        .<span class="fn">locator</span>(<span class="str">'#username'</span>)
+).<span class="fn">toBeVisible</span>();</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>Real-Time Example — Payment Gateway iframe</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">const</span> paymentFrame = page.<span class="fn">frameLocator</span>(<span class="str">'#payment-frame'</span>);
+
+<span class="kw">await</span> paymentFrame.<span class="fn">locator</span>(<span class="str">'#cardNumber'</span>)
+    .<span class="fn">fill</span>(<span class="str">'4111111111111111'</span>);
+
+<span class="kw">await</span> paymentFrame.<span class="fn">locator</span>(<span class="str">'#expiry'</span>)
+    .<span class="fn">fill</span>(<span class="str">'12/30'</span>);
+
+<span class="kw">await</span> paymentFrame.<span class="fn">locator</span>(<span class="str">'#cvv'</span>)
+    .<span class="fn">fill</span>(<span class="str">'123'</span>);
+
+<span class="kw">await</span> paymentFrame.<span class="fn">locator</span>(<span class="str">'#payBtn'</span>)
+    .<span class="fn">click</span>();</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>Frames Quick Reference</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Method</th><th>Use Case</th></tr></thead>
+            <tbody>
+              <tr><td><code>frameLocator()</code></td><td>⭐ Recommended — by ID or selector</td></tr>
+              <tr><td><code>page.frame({ name })</code></td><td>Access frame by name attribute</td></tr>
+              <tr><td><code>page.frame({ url })</code></td><td>Access frame by URL pattern</td></tr>
+              <tr><td><code>page.frames()</code></td><td>Get all frames on page</td></tr>
+              <tr><td>Nested <code>frameLocator()</code></td><td>Handle nested iframes</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout interview">
+          <div class="callout-icon">🎤</div>
+          <div><strong>Interview One-Liner</strong><p>"If an element is inside an <strong>iframe</strong>, use <code>frameLocator()</code> before interacting with the element — it automatically waits for the frame and elements to be available."</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ CHAPTER 8 ═══════════════════ -->
+    <div class="chapter" id="ch8">
+      <div class="chapter-header">
+        <div class="chapter-num">08</div>
+        <div>
+          <h2>Multiple Tabs</h2>
+          <p>Handling new browser tabs opened during a test</p>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>How Playwright Handles New Tabs</h3>
+        <p>When a user clicks a link or button and a <strong>new browser tab</strong> opens, Playwright treats that new tab as a new <strong>Page</strong> object. Each tab is an independent <code>page</code> you can control.</p>
+      </div>
+
+      <div class="topic">
+        <h3>Example 1 — Open and Switch to New Tab</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">const</span> [newPage] = <span class="kw">await</span> Promise.<span class="fn">all</span>([
+  page.<span class="fn">context</span>().<span class="fn">waitForEvent</span>(<span class="str">'page'</span>),
+  page.<span class="fn">locator</span>(<span class="str">'text=Open New Tab'</span>).<span class="fn">click</span>()
+]);
+
+<span class="kw">await</span> newPage.<span class="fn">waitForLoadState</span>();
+
+console.<span class="fn">log</span>(<span class="kw">await</span> newPage.<span class="fn">title</span>());</pre>
+        </div>
+        <ul class="styled">
+          <li><code>waitForEvent('page')</code> — Waits for a new tab to be created</li>
+          <li><code>click()</code> — Triggers the action that opens the tab</li>
+          <li><code>newPage</code> — References the newly opened tab</li>
+          <li><code>waitForLoadState()</code> — Waits for the tab to fully load</li>
+        </ul>
+      </div>
+
+      <div class="topic">
+        <h3>Example 2 — Verify URL in New Tab</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">const</span> [newPage] = <span class="kw">await</span> Promise.<span class="fn">all</span>([
+  page.<span class="fn">context</span>().<span class="fn">waitForEvent</span>(<span class="str">'page'</span>),
+  page.<span class="fn">click</span>(<span class="str">'#openTab'</span>)
+]);
+
+<span class="kw">await</span> newPage.<span class="fn">waitForLoadState</span>();
+
+<span class="kw">await</span> <span class="fn">expect</span>(newPage).<span class="fn">toHaveURL</span>(<span class="str">/dashboard/</span>);</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>Example 3 — Work on Both Tabs Simultaneously</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">const</span> [newPage] = <span class="kw">await</span> Promise.<span class="fn">all</span>([
+  page.<span class="fn">context</span>().<span class="fn">waitForEvent</span>(<span class="str">'page'</span>),
+  page.<span class="fn">click</span>(<span class="str">'#openTab'</span>)
+]);
+
+<span class="cmt">// First tab (original)</span>
+console.<span class="fn">log</span>(<span class="kw">await</span> page.<span class="fn">title</span>());
+
+<span class="cmt">// Second tab (new)</span>
+console.<span class="fn">log</span>(<span class="kw">await</span> newPage.<span class="fn">title</span>());</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>Example 4 — Close New Tab</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">await</span> newPage.<span class="fn">close</span>();</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>Example 5 — Get All Open Tabs</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">const</span> pages = page.<span class="fn">context</span>().<span class="fn">pages</span>();
+
+console.<span class="fn">log</span>(`Total Tabs: ${pages.length}`);</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>Real Project — Terms &amp; Conditions Tab</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Playwright</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">const</span> [termsPage] = <span class="kw">await</span> Promise.<span class="fn">all</span>([
+  page.<span class="fn">context</span>().<span class="fn">waitForEvent</span>(<span class="str">'page'</span>),
+  page.<span class="fn">click</span>(<span class="str">'text=Terms &amp; Conditions'</span>)
+]);
+
+<span class="kw">await</span> termsPage.<span class="fn">waitForLoadState</span>();
+
+<span class="kw">await</span> <span class="fn">expect</span>(termsPage).<span class="fn">toHaveTitle</span>(<span class="str">/Terms/</span>);
+
+<span class="kw">await</span> termsPage.<span class="fn">close</span>();</pre>
+        </div>
+
+        <div class="callout interview">
+          <div class="callout-icon">🎤</div>
+          <div><strong>Interview Answer</strong><p>Playwright creates a new <code>Page</code> object for each tab. We use <code>page.context().waitForEvent('page')</code> to capture the newly opened tab and then perform actions on it. The original tab stays in <code>page</code>, the new tab is in <code>newPage</code>.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ CHAPTER 9 ═══════════════════ -->
+    <div class="chapter" id="ch9">
+      <div class="chapter-header">
+        <div class="chapter-num">09</div>
+        <div>
+          <h2>Page Object Model (POM)</h2>
+          <p>Design pattern for maintainable, reusable automation frameworks</p>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>What is Page Object Model?</h3>
+        <p><strong>POM</strong> is a design pattern where we separate:</p>
+        <ul class="styled">
+          <li><strong>Page Locators &amp; Actions</strong> → inside Page Classes (e.g., <code>LoginPage.js</code>)</li>
+          <li><strong>Test Cases</strong> → inside Test Files (e.g., <code>login.spec.js</code>)</li>
+        </ul>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Benefit</th><th>What it Means</th></tr></thead>
+            <tbody>
+              <tr><td>✅ Reusable</td><td>Write the login action once, call it from many tests</td></tr>
+              <tr><td>✅ Maintainable</td><td>Update one file when a locator changes</td></tr>
+              <tr><td>✅ Easy to Update</td><td>No hunting through test files</td></tr>
+              <tr><td>✅ Less Duplication</td><td>No repeated fill/click code across tests</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>Without POM — The Problem</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Without POM</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">import</span> { <span class="cy">test</span>, <span class="cy">expect</span> } <span class="kw">from</span> <span class="str">'@playwright/test'</span>;
+
+<span class="fn">test</span>(<span class="str">'Login Test'</span>, <span class="kw">async</span> ({ <span class="cy">page</span> }) => {
+    <span class="kw">await</span> page.<span class="fn">goto</span>(<span class="str">'https://example.com/login'</span>);
+
+    <span class="kw">await</span> page.<span class="fn">fill</span>(<span class="str">'#username'</span>, <span class="str">'admin'</span>);
+    <span class="kw">await</span> page.<span class="fn">fill</span>(<span class="str">'#password'</span>, <span class="str">'admin123'</span>);
+    <span class="kw">await</span> page.<span class="fn">click</span>(<span class="str">'#loginBtn'</span>);
+
+    <span class="kw">await</span> <span class="fn">expect</span>(page).<span class="fn">toHaveURL</span>(<span class="str">/dashboard/</span>);
+});</pre>
+        </div>
+        <div class="callout warn">
+          <div class="callout-icon">⚠️</div>
+          <div><strong>Problem</strong><p>If the login button locator <code>#loginBtn</code> changes to <code>#signInBtn</code>, you must find and update it in every single test file.</p></div>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>With POM — The Solution</h3>
+
+        <h4>Project Structure</h4>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Folder Structure</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre>project/
+│
+├── pages/
+│   ├── LoginPage.js
+│   └── DashboardPage.js
+│
+├── tests/
+│   └── login.spec.js
+│
+├── utils/
+│
+├── test-data/
+│
+└── playwright.config.js</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <div class="steps">
+          <div class="step">
+            <div class="step-num"></div>
+            <div class="step-body">
+              <strong>Create the Page Class — pages/LoginPage.js</strong>
+              <p>Define locators and action methods for the login page.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">pages/LoginPage.js</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">export class</span> <span class="cy">LoginPage</span> {
+
+    <span class="fn">constructor</span>(page) {
+        <span class="kw">this</span>.page = page;
+
+        <span class="kw">this</span>.username = page.<span class="fn">locator</span>(<span class="str">'#username'</span>);
+        <span class="kw">this</span>.password = page.<span class="fn">locator</span>(<span class="str">'#password'</span>);
+        <span class="kw">this</span>.loginBtn = page.<span class="fn">locator</span>(<span class="str">'#loginBtn'</span>);
+    }
+
+    <span class="kw">async</span> <span class="fn">navigate</span>() {
+        <span class="kw">await</span> <span class="kw">this</span>.page.<span class="fn">goto</span>(<span class="str">'https://example.com/login'</span>);
+    }
+
+    <span class="kw">async</span> <span class="fn">login</span>(user, pass) {
+        <span class="kw">await</span> <span class="kw">this</span>.username.<span class="fn">fill</span>(user);
+        <span class="kw">await</span> <span class="kw">this</span>.password.<span class="fn">fill</span>(pass);
+        <span class="kw">await</span> <span class="kw">this</span>.loginBtn.<span class="fn">click</span>();
+    }
+}</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <div class="steps">
+          <div class="step">
+            <div class="step-num"></div>
+            <div class="step-body">
+              <strong>Use the Page Class in Tests — tests/login.spec.js</strong>
+              <p>Import the class, create an object, and call its methods.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">tests/login.spec.js</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">import</span> { <span class="cy">test</span>, <span class="cy">expect</span> } <span class="kw">from</span> <span class="str">'@playwright/test'</span>;
+<span class="kw">import</span> { <span class="cy">LoginPage</span> } <span class="kw">from</span> <span class="str">'../pages/LoginPage'</span>;
+
+<span class="fn">test</span>(<span class="str">'Login Test'</span>, <span class="kw">async</span> ({ <span class="cy">page</span> }) => {
+
+    <span class="kw">const</span> loginPage = <span class="kw">new</span> <span class="fn">LoginPage</span>(page); <span class="cmt">// Object creation here ✅</span>
+
+    <span class="kw">await</span> loginPage.<span class="fn">navigate</span>();
+    <span class="kw">await</span> loginPage.<span class="fn">login</span>(<span class="str">'admin'</span>, <span class="str">'admin123'</span>);
+
+    <span class="kw">await</span> <span class="fn">expect</span>(page).<span class="fn">toHaveURL</span>(<span class="str">/dashboard/</span>);
+});</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>Where is the Object Created?</h3>
+        <p>This is a commonly asked question. Here's the clear answer:</p>
+
+        <div class="callout note">
+          <div class="callout-icon">📌</div>
+          <div><strong>Rule</strong><p>The <strong>Class</strong> is <em>defined</em> in <code>LoginPage.js</code>. The <strong>Object</strong> is <em>created</em> in the test file using <code>const loginPage = new LoginPage(page);</code></p></div>
+        </div>
+
+        <h4>Analogy with OOP</h4>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">OOP Analogy</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">class</span> <span class="cy">Car</span> {
+    <span class="fn">constructor</span>(name) {
+        <span class="kw">this</span>.name = name;
+    }
+
+    <span class="fn">drive</span>() {
+        console.<span class="fn">log</span>(`${<span class="kw">this</span>.name} is driving`);
+    }
+}
+
+<span class="kw">const</span> car1 = <span class="kw">new</span> <span class="fn">Car</span>(<span class="str">'BMW'</span>); <span class="cmt">// Object created here</span>
+car1.<span class="fn">drive</span>();
+
+<span class="cmt">// Similarly in POM:</span>
+<span class="kw">const</span> loginPage = <span class="kw">new</span> <span class="fn">LoginPage</span>(page); <span class="cmt">// Object created in test file</span></pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>Another Page Class — DashboardPage.js</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">pages/DashboardPage.js</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">export class</span> <span class="cy">DashboardPage</span> {
+
+    <span class="fn">constructor</span>(page) {
+        <span class="kw">this</span>.page = page;
+        <span class="kw">this</span>.profileMenu = page.<span class="fn">locator</span>(<span class="str">'#profile'</span>);
+        <span class="kw">this</span>.logoutBtn = page.<span class="fn">locator</span>(<span class="str">'#logout'</span>);
+    }
+
+    <span class="kw">async</span> <span class="fn">logout</span>() {
+        <span class="kw">await</span> <span class="kw">this</span>.profileMenu.<span class="fn">click</span>();
+        <span class="kw">await</span> <span class="kw">this</span>.logoutBtn.<span class="fn">click</span>();
+    }
+}
+
+<span class="cmt">// Usage in test file:</span>
+<span class="kw">const</span> dashboard = <span class="kw">new</span> <span class="fn">DashboardPage</span>(page);
+<span class="kw">await</span> dashboard.<span class="fn">logout</span>();</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>Advanced — PageManager Pattern</h3>
+        <p>In larger frameworks, all page objects are managed through a single <code>PageManager</code> class.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">PageManager.js</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">import</span> { <span class="cy">LoginPage</span> } <span class="kw">from</span> <span class="str">'./LoginPage'</span>;
+
+<span class="kw">export class</span> <span class="cy">PageManager</span> {
+    <span class="fn">constructor</span>(page) {
+        <span class="kw">this</span>.loginPage = <span class="kw">new</span> <span class="fn">LoginPage</span>(page);
+    }
+
+    <span class="fn">getLoginPage</span>() {
+        <span class="kw">return</span> <span class="kw">this</span>.loginPage;
+    }
+}</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Usage in Test</span><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div></div>
+          <pre><span class="kw">const</span> pages = <span class="kw">new</span> <span class="fn">PageManager</span>(page);
+<span class="kw">const</span> loginPage = pages.<span class="fn">getLoginPage</span>();
+
+<span class="kw">await</span> loginPage.<span class="fn">login</span>(<span class="str">'admin'</span>, <span class="str">'admin123'</span>);</pre>
+        </div>
+      </div>
+
+      <div class="topic">
+        <h3>With POM vs Without POM</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Aspect</th><th>Without POM</th><th>With POM</th></tr></thead>
+            <tbody>
+              <tr><td>Locator change</td><td>Update every test file</td><td>Update 1 page class only</td></tr>
+              <tr><td>Code duplication</td><td>High</td><td>None</td></tr>
+              <tr><td>Readability</td><td>Verbose (fill, fill, click)</td><td>Clean (<code>loginPage.login()</code>)</td></tr>
+              <tr><td>Maintenance</td><td>Hard</td><td>Easy</td></tr>
+              <tr><td>Scalability</td><td>Poor</td><td>Excellent</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout interview">
+          <div class="callout-icon">🎤</div>
+          <div><strong>Interview One-Liner</strong><p>"In Playwright POM, each webpage is represented by a class containing locators and page actions, while test scripts only call those methods — making the framework scalable and maintainable. The class is defined in <code>LoginPage.js</code> and the object is created in the test file using <code>const loginPage = new LoginPage(page);</code>"</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ FOOTER ═══════════ -->
+    <div class="divider"></div>
+    <div style="text-align:center; padding: 40px 0 20px; color: var(--muted); font-size: 13px;">
+      <p style="color: var(--cyan); font-family: 'Sora',sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 8px;">🎉 You've completed the Playwright Learning Book!</p>
+      <p>9 Chapters · All Concepts Covered · Interview-Ready</p>
+      <p style="margin-top: 12px; font-size: 12px;">developed by Nitin Makwana for QA Engineers · Playwright Framework</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Progress bar
+  window.addEventListener('scroll', () => {
+    const el = document.querySelector('.main');
+    const scrolled = window.scrollY;
+    const total = document.body.scrollHeight - window.innerHeight;
+    document.getElementById('bar').style.width = (scrolled / total * 100) + '%';
+  });
+
+  // Active nav highlight
+  const chapters = document.querySelectorAll('.chapter');
+  const links = document.querySelectorAll('.nav-link');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`.nav-link[href="#${e.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  chapters.forEach(c => observer.observe(c));
+</script>
+
+</body>
+</html>
